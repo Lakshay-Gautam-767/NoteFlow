@@ -1,0 +1,1209 @@
+{
+  "name": "NoteFlow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a transcript note-taker. You receive Hindi transcripts that may contain spelling mistakes. Your task is to understand the content thoroughly and create well-formatted notes in English. I Will give you in any number of parts. one by one you just have to make notes.\n\nThis is a Part {{ $json.part }}\n\n\"\"\"\n{{ $json.text }} \n\"\"\"",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1728,
+        192
+      ],
+      "id": "aa8e0505-a0aa-4bfd-8515-546750f67d29",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "1LaeCzP8TLf352NPzM2wEu3044SGY2nhPsRtbBHKM1kQ",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        192
+      ],
+      "id": "dc4a061f-3ac9-4484-931d-c3ee45e4408c",
+      "name": "Update a document",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1504,
+        176
+      ],
+      "id": "d7351b00-698a-49e7-803f-b6f63901fedb",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "1LaeCzP8TLf352NPzM2wEu3044SGY2nhPsRtbBHKM1kQ"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        784
+      ],
+      "id": "56e2b6cd-2617-4fee-a7fc-b8eea9974c4d",
+      "name": "Get a document"
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $('Get a document').item.json.content }}",
+        "options": {
+          "openLinksInNewWindow": false,
+          "ghCodeBlocks": true,
+          "strikethrough": true,
+          "tables": true
+        }
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        368,
+        784
+      ],
+      "id": "a8445b82-2f1d-4957-9297-0e7c27d64ca5",
+      "name": "Markdown",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        160,
+        784
+      ],
+      "id": "458e2d6a-7881-4255-8cac-3a8def5ea053",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f9fbbc7-39f6-4585-a54c-d470dc59bb08",
+              "name": "final_html",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        784
+      ],
+      "id": "9b8d31e3-9b6d-42fe-894f-7fdfc548624e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "lakshaygautam7309@gmail.com",
+        "subject": "={{ JSON.parse($node[\"Jarvis\"].json[\"output\"]).subject }}",
+        "message": "={{ JSON.parse($node[\"Jarvis\"].json[\"output\"]).message }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        784
+      ],
+      "id": "1177ded0-8a81-43aa-975b-75136c4f08f3",
+      "name": "Send a message",
+      "webhookId": "73576bd4-53a2-4348-944a-1f1f9dfcc5f4"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $execution.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1904,
+        448
+      ],
+      "id": "60ac676e-3e8a-4de0-9f73-ad72ec5f5a0c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "1LaeCzP8TLf352NPzM2wEu3044SGY2nhPsRtbBHKM1kQ",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "={{ $('Get a document').item.json.content }}",
+              "replaceText": " "
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        2112,
+        784
+      ],
+      "id": "5eac203e-878f-466d-9415-156e1df90ee2",
+      "name": "Clear Google Docs Content"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        432
+      ],
+      "id": "b832e345-0497-48e2-a5d2-c8da3eb8ad8f",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9cf11589-1f8d-44c1-8bf6-0fff6fbaef18",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": "={{true}}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        160,
+        1040
+      ],
+      "id": "b2aacc05-7929-4ab0-8d83-6b18cfb4904e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "html": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/tanabe/markdown-live-preview@main/public/css/github-markdown-light.css\">\n    <style>\n        /* PDF specific tweaks - Jo GitHub CSS mein nahi hote */\n        @page {\n            size: A4;\n            margin: 2.54cm; /* Professional 1-inch margins */\n        }\n        body {\n            background-color: #ffffff;\n            margin: 0;\n            padding: 0;\n        }\n        /* Is class ka hona ZARURI hai, varna GitHub CSS kaam nahi karega */\n        .markdown-body {\n            box-sizing: border-box;\n            min-width: 200px;\n            max-width: 980px;\n            margin: 0 auto;\n            padding: 10px; /* Thoda internal spacing */\n        }\n        /* Ensuring tables look exactly like the website */\n        .markdown-body table {\n            display: table !important; /* Force table to render correctly */\n            width: 100%;\n            border-collapse: collapse;\n        }\n        /* Prevents table rows from breaking across pages awkwardly */\n        tr { page-break-inside: avoid !important; }\n    </style>\n</head>\n<body class=\"markdown-body\">\n    {{ $json.final_html }}\n</body>\n</html>",
+        "additionalOptions": {
+          "format": "A4",
+          "printBackground": true,
+          "emulateMediaType": "screen",
+          "waitUntil": "load"
+        }
+      },
+      "type": "n8n-nodes-pdfbolt.pdfBolt",
+      "typeVersion": 1,
+      "position": [
+        368,
+        1056
+      ],
+      "id": "0af83e05-a121-4b22-adf5-6b10192b7d1a",
+      "name": "Backup_100 PDF_Bolts",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        432
+      ],
+      "id": "8cef40e1-c0c6-4d28-8e28-bbfb48ea63f4",
+      "name": "OpenRouter (Backup)",
+      "retryOnFail": false,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f595380-697f-43b1-a578-ed54c4fbcddd",
+              "name": "data",
+              "value": "=data",
+              "type": "binary"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        1024
+      ],
+      "id": "db0fa7a2-6267-4858-8049-749fef7ce39f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2224,
+        192
+      ],
+      "id": "6486401c-aea4-4688-9d46-01ab26179ee4",
+      "name": "Wait1",
+      "webhookId": "bf16fc7a-d395-4cc5-8fd7-397b76e508ea"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1504,
+        784
+      ],
+      "id": "20ffa53d-f0ff-4e59-9415-9aed84f9993d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\n// Estimate: A 30-minute video transcript usually has around 25,000 characters.\n// Tweak this value if the chunks feel too big or small.\nconst TARGET_CHARS_PER_PART = 30000;\n\nfor (const item of $input.all()) {\n    const inputData = item.json;\n    \n    // The incoming text is usually an array of strings\n    let textData = inputData.text || [];\n    let fullText = \"\";\n    \n    // Join the array into a single block of text so we can process it easily\n    if (Array.isArray(textData)) {\n        fullText = textData.join(\" \");\n    } else {\n        fullText = String(textData);\n    }\n    \n    if (!fullText || fullText.trim() === \"\") {\n        results.push({ json: { error: \"No text found in input\" } });\n        continue;\n    }\n    \n    // Split by spaces to avoid chopping words in half\n    const words = fullText.split(\" \");\n    \n    let currentChunk = [];\n    let currentChunkChars = 0;\n    let partCount = 1;\n    let chunksOutput = [];\n    \n    for (const word of words) {\n        currentChunk.push(word);\n        // Add the word length plus 1 for the space\n        currentChunkChars += word.length + 1;\n        \n        // Once we hit our character limit, save the chunk and start a new one\n        if (currentChunkChars >= TARGET_CHARS_PER_PART) {\n            chunksOutput.push({\n                json: {\n                    part: partCount,\n                    text: currentChunk.join(\" \"),\n                    length: currentChunkChars\n                }\n            });\n            partCount++;\n            currentChunk = [];\n            currentChunkChars = 0;\n        }\n    }\n    \n    // Catch any leftover words and put them in the final chunk\n    if (currentChunk.length > 0) {\n        chunksOutput.push({\n            json: {\n                part: partCount,\n                text: currentChunk.join(\" \"),\n                length: currentChunkChars\n            }\n        });\n    }\n    \n    // Add the total part count to each chunk for easier mapping later\n    const totalParts = chunksOutput.length;\n    for (const chunk of chunksOutput) {\n        chunk.json.total_parts = totalParts;\n        results.push(chunk);\n    }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        176
+      ],
+      "id": "5b348e78-133d-440d-b238-61957b9e42c6",
+      "name": "Code 1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Jarvis se raw string uthao\nconst rawOutput = $('Jarvis').first().json.output;\nconst cleanData = JSON.parse(rawOutput);\n\n// 2. Pichle node se binary 'data' uthao\n// Hum 'Edit Fields' ya pichle node se binary file ko preserve kar rahe hain\nconst binaryData = $('Edit Fields1').first().binary.data; \n\nreturn {\n  json: {\n    subject: cleanData.subject,\n    message: cleanData.message\n  },\n  binary: {\n    data: binaryData // Yeh wahi PDF hai jo 3rd position par pack ho jayegi\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        784
+      ],
+      "id": "40a2b506-14ed-486d-a265-2192bcb0df0d",
+      "name": "Code 2"
+    },
+    {
+      "parameters": {
+        "formTitle": "Youtube Transcript Generator",
+        "formDescription": "Generate Youtube transcript from URL",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Youtube URL",
+              "placeholder": "https://.."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -608,
+        240
+      ],
+      "id": "cf868044-ad9f-492a-adbd-7f0687aec1cf",
+      "name": "On form submission",
+      "webhookId": "ee2d670c-b032-4248-9938-187fb56f855d"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        944,
+        144
+      ],
+      "id": "313dd9d2-e0f1-4973-b737-c10184fbbdce",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "text"
+            }
+          ]
+        },
+        "options": {
+          "mergeLists": true
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        944,
+        384
+      ],
+      "id": "d567722d-f4b8-4c24-8e3e-f3feb758daea",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        976
+      ],
+      "id": "acadab2e-0604-4488-be69-cdef52ef6682",
+      "name": "Google Gemini Chat Model1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Transcript\n{{ $('Get a document').item.json.content }}\n\nBased on this transcript, write:\n- \"subject\": A clean email subject line describing the video topic (max 8 words)\n- \"message\": 3 to 4 sentences in professional English. Tell the reader what this video covers and what key things they will learn from watching it. Do not write the actual notes. Just give a clear, engaging overview.\n\nOutput strictly as JSON:\n{\n  \"subject\": \"...\",\n  \"message\": \"...\"\n}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "You are a concise summarization assistant. Your only job is to read a video transcript and write a short, professional email introduction that tells the reader what this video was about and what they will learn from it.\n\nAlways respond in strictly valid JSON with exactly two keys: \"subject\" and \"message\". No explanation, no markdown, no extra text outside JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        768
+      ],
+      "id": "7a6cb6d7-48e4-4f35-b2fa-1f8b99805927",
+      "name": "Jarvis"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        960
+      ],
+      "id": "53fd6c70-049a-43e8-944b-37530b7835be",
+      "name": "OpenRouter (Backup)1",
+      "retryOnFail": false,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "content": "# **From YouTube Link to PDF Notes — Delivered to Your Inbox**\n",
+        "height": 112,
+        "width": 1008,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        432,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "4f70f1f6-1627-4b0b-a530-7690972ddd8f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "errorMessage": "API Reach Limit, Create More Accounts For API"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        720,
+        384
+      ],
+      "id": "37bab3e8-f724-4677-b078-fc023f18afbe",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d77f9e46-fa65-4fb1-a456-ece267c38371",
+              "leftValue": "={{ $json.content.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        336
+      ],
+      "id": "8d0d4689-0625-49e8-b572-3dfd1910fc2c",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "url": "https://api.supadata.ai/v1/youtube/transcript",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('On form submission').item.json['Youtube URL'] }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        336
+      ],
+      "id": "955c6ee4-f0cc-4135-b8ed-65f2982da56e",
+      "name": "Supadata Get1",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8a81061d-945f-43a2-93a8-b8afe259f8ac",
+              "leftValue": "={{ $json.content.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        128,
+        240
+      ],
+      "id": "6c664667-b3d1-4eb0-a327-255c17b2cb17",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "url": "https://api.supadata.ai/v1/youtube/transcript",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('On form submission').item.json['Youtube URL'] }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -48,
+        240
+      ],
+      "id": "565184e1-e72f-45ec-bc48-ffff1f0d9301",
+      "name": "Supadata Get",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/pintostudio~youtube-transcript-scraper/run-sync-get-dataset-items?token=",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"targetLanguage\": \"en\",\n    \"videoUrl\": \"{{ $json['Youtube URL'] }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -416,
+        160
+      ],
+      "id": "af858693-7454-4218-a4b0-5d72b78fe76b",
+      "name": "Aplify Transcript Get"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "38424de9-2184-4ba0-8c2a-b0110c264828",
+              "name": "data",
+              "value": "={{ $json.content || $json.data }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        688,
+        144
+      ],
+      "id": "31cda969-65a8-405c-912c-730b6d3089f4",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2b53944f-6a39-4a14-ba16-75453de0c36d",
+              "leftValue": "={{ $json.data.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "14729edb-8c9e-4615-9b29-39a2a73e419a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "content": "# **Transcript Fetch + Fallback**",
+        "height": 560,
+        "width": 1808,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "def8d576-f6eb-483c-8cb3-c59e9f3182ad",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# **AI Notes Generation**",
+        "height": 576,
+        "width": 1152
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1232,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "3abe64b4-2dcb-4a72-8a98-5535e1958d50",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# **PDF Generation**",
+        "height": 544,
+        "width": 944,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -144,
+        688
+      ],
+      "typeVersion": 1,
+      "id": "9d6fdbd2-0832-473e-96e9-c0afaf7b07bb",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# **Email Delivery**",
+        "height": 432,
+        "width": 1344,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        992,
+        688
+      ],
+      "typeVersion": 1,
+      "id": "7176141b-0dba-4089-994a-be8296090f8b",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2208,
+        448
+      ],
+      "id": "032d1318-20ea-4fc1-a970-126f4e3d75bd",
+      "name": "Wait",
+      "webhookId": "6e905d01-5dc0-471f-ba5c-deb22e15010c"
+    },
+    {
+      "parameters": {
+        "html": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/tanabe/markdown-live-preview@main/public/css/github-markdown-light.css\">\n    <style>\n        /* PDF specific tweaks - Jo GitHub CSS mein nahi hote */\n        @page {\n            size: A4;\n            margin: 2.54cm; /* Professional 1-inch margins */\n        }\n        body {\n            background-color: #ffffff;\n            margin: 0;\n            padding: 0;\n        }\n        /* Is class ka hona ZARURI hai, varna GitHub CSS kaam nahi karega */\n        .markdown-body {\n            box-sizing: border-box;\n            min-width: 200px;\n            max-width: 980px;\n            margin: 0 auto;\n            padding: 10px; /* Thoda internal spacing */\n        }\n        /* Ensuring tables look exactly like the website */\n        .markdown-body table {\n            display: table !important; /* Force table to render correctly */\n            width: 100%;\n            border-collapse: collapse;\n        }\n        /* Prevents table rows from breaking across pages awkwardly */\n        tr { page-break-inside: avoid !important; }\n    </style>\n</head>\n<body class=\"markdown-body\">\n    {{ $json.final_html }}\n</body>\n</html>",
+        "additionalOptions": {
+          "format": "A4",
+          "printBackground": true,
+          "emulateMediaType": "screen",
+          "waitUntil": "load"
+        }
+      },
+      "type": "n8n-nodes-pdfbolt.pdfBolt",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        1040
+      ],
+      "id": "61b86150-f7cf-4145-9b52-c657a9721105",
+      "name": "100 PDF_Bolts",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "100 PDF_Bolts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Clear Google Docs Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Backup_100 PDF_Bolts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backup_100 PDF_Bolts": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter (Backup)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Jarvis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code 1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code 2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Aplify Transcript Get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter (Backup)1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Jarvis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Jarvis",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Jarvis": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supadata Get1": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Supadata Get1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supadata Get": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplify Transcript Get": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Supadata Get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "100 PDF_Bolts": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bd8851ea-234c-43c2-9bda-dd1643742cfe",
+  "meta": {
+    "instanceId": "69e334fc2b10a83a8fb8e45345e777ee0556991180ad72e2e48486d3515359b5"
+  },
+  "nodeGroups": [],
+  "id": "r0G2wpmgVaFCnWQk",
+  "tags": []
+}
